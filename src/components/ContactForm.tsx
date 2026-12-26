@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { dictionaries, useLang } from "@/lib/i18n";
-import { studio } from "@/data/studio";
+import { useLang } from "@/lib/i18n";
+import { openEnquiry } from "@/lib/enquiry";
 
 const FIELD =
   "w-full border-b border-line bg-transparent py-4 text-base text-bone placeholder:text-bone/30 transition-colors duration-300 focus:border-accent focus:outline-none";
@@ -28,13 +28,7 @@ export default function ContactForm() {
       return;
     }
 
-    // Email the studio in English regardless of UI language.
-    const type = dictionaries.en.form.types[typeIndex];
-    const subject = encodeURIComponent(`New ${type} project enquiry — ${name}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nProject type: ${type}\n\n${message}`
-    );
-    window.location.href = `mailto:${studio.email}?subject=${subject}&body=${body}`;
+    openEnquiry({ name, email, typeIndex, message });
     setSent(true);
   };
 

@@ -10,6 +10,7 @@ import ProjectCard from "@/components/ProjectCard";
 import Logo3D from "@/components/Logo3D";
 import ProcessSticky from "@/components/ProcessSticky";
 import ArchitectPortrait from "@/components/ArchitectPortrait";
+import StudioFront from "@/components/StudioFront";
 
 export default function Home() {
   const { t } = useLang();
@@ -159,6 +160,9 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+
+      {/* ── The studio: step inside and talk about a project ── */}
+      <StudioFront />
 
       {/* ── Brand moment: the mark draws itself on scroll ── */}
       <section className="relative border-t border-line">

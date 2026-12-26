@@ -9,6 +9,8 @@ export default function SmoothScroll() {
 
     const lenis = new Lenis({
       duration: 1.15,
+      /* Panels that scroll keep their own scroll; everywhere else the page stays smooth, whatever is under the mouse. */
+      allowNestedScroll: true,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     });
 
