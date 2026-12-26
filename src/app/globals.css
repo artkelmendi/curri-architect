@@ -486,6 +486,9 @@ button:active { opacity: .8; }
 @media (min-width: 768px) and (max-width: 1279px) { .studio-journey__street { background: linear-gradient(to top, rgba(11,11,13,.94) 22%, rgba(11,11,13,0) 52%); } }
 @media (max-width: 767px) {
   .studio-journey { height: auto; }
+  .studio-journey__title { will-change: transform, opacity; }
+  /* Blurring the moving 3D behind the menu on every frame is heavy on phones. */
+  body:has(.studio-journey) > header, body:has(.studio-journey) header.fixed { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .studio-journey__title { inset: 3svh 0 auto; font-size: min(28vw, 17svh); line-height: .86; }
   .studio-journey__title[data-lang="sq"] { font-size: min(21.5vw, 17svh); }
   .studio-journey__title span { display: block; }

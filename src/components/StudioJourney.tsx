@@ -36,10 +36,21 @@ export default function StudioJourney() {
 
   /* The page scroll is the only control: it moves the camera, and lets the big title sink back behind the building. */
   useEffect(() => {
+    /* Measured once per layout. iPhones report wrong positions for pinned elements while a swipe glides, which shook the camera. */
+    let start = 0;
+    let travel = 1;
+    const measure = () => {
+      if (!section.current || !host.current) return;
+      const stage = host.current.parentElement!;
+      let top = 0;
+      for (let node: HTMLElement | null = section.current; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
+      start = top - parseFloat(getComputedStyle(stage).top);
+      travel = Math.max(1, section.current.offsetHeight - stage.offsetHeight);
+      follow.current();
+    };
     follow.current = () => {
       if (!section.current || !host.current || !title.current || !street.current) return;
-      const travel = section.current.offsetHeight - host.current.offsetHeight;
-      const progress = (section.current.getBoundingClientRect().top - host.current.getBoundingClientRect().top) / -travel;
+      const progress = (window.scrollY - start) / travel;
       scene.current?.setProgress(progress);
       street.current.style.opacity = String(Math.max(0, 1 - progress / 0.045));
       const away = Math.min(1, Math.max(0, progress / 0.24));
@@ -47,12 +58,13 @@ export default function StudioJourney() {
       title.current.style.opacity = String(1 - Math.max(0, away - 0.6) / 0.4);
     };
     const onScroll = () => follow.current();
-    onScroll();
+    const sizes = new ResizeObserver(measure);
+    if (section.current) sizes.observe(section.current);
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      sizes.disconnect();
     };
   }, []);
 

@@ -632,7 +632,9 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
   let power = reducedMotion ? 1 : 0;
   let idleAt = 0;
   let phase = -Math.PI / 2;
-  let sharpness = 2;
+  /* Touch screens keep one sharpness: changing it in the middle of a swipe is visible. */
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  let sharpness = touch ? 1.5 : 2;
   let frameTime = 1 / 60;
 
   /* The walk: along the pavement, through the door, to a spot beside the long table. */
@@ -654,6 +656,7 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
   /* The journey: [scroll, x, y, z, heading, slope, half the lens height], rebuilt whenever the shape of the page changes. */
   let progress = -1;
   let eased = 0;
+  let led = 0;
   let nudge = 0;
   let nudgeTarget = 0;
   let channels: ((time: number) => number)[] = [];
@@ -745,7 +748,9 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
     if (!reducedMotion) {
       power = Math.min(1, power + dt / 1.6);
       walk = clamp(walk + (inside ? dt : -dt) / 3.6, 0, 1);
-      eased += (Math.max(progress, 0) - eased) * (1 - Math.exp(-dt * 9));
+      /* Two steps of easing, so uneven scroll events from a phone never reach the camera as a jolt. */
+      led += (Math.max(progress, 0) - led) * (1 - Math.exp(-dt * (touch ? 12 : 18)));
+      eased += (led - eased) * (1 - Math.exp(-dt * (touch ? 12 : 18)));
       nudge += (nudgeTarget - nudge) * (1 - Math.exp(-dt * 3));
       if (!journey && !dragging && now > idleAt) {
         phase += dt * 0.32;
@@ -767,7 +772,7 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
     frameTime += (Math.min(dt, 1 / 30) - frameTime) * 0.01;
     const softest = Math.max(0.8, window.devicePixelRatio / 2);
     const current = Math.min(sharpness, window.devicePixelRatio);
-    if (frameTime > 1 / 52 && current > softest) {
+    if (!touch && frameTime > 1 / 52 && current > softest) {
       sharpness = Math.max(softest, current - 0.2);
       frameTime = 1 / 60;
       resize();
@@ -863,6 +868,7 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
       progress = target;
       if (reducedMotion || jump) {
         eased = target;
+        led = target;
         draw();
       }
     },
