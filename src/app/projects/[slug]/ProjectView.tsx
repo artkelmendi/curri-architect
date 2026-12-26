@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { useLang } from "@/lib/i18n";
@@ -71,12 +72,19 @@ export default function ProjectView({
 
       {/* Hero image */}
       <Reveal delay={0.2} className="mx-auto mt-16 max-w-[1700px] px-6 md:px-12">
-        <ParallaxImage
-          src={project.hero}
-          alt={project.title}
-          priority
-          className="h-[55vh] md:h-[82vh]"
-        />
+        {project.post ? (
+          // Uncropped: the banner carries the post's own title and logo.
+          <div className="relative aspect-[9/4] overflow-hidden">
+            <Image src={project.post.cover} alt={project.title} fill sizes="100vw" loading="eager" fetchPriority="high" />
+          </div>
+        ) : (
+          <ParallaxImage
+            src={project.hero}
+            alt={project.title}
+            priority
+            className="h-[55vh] md:h-[82vh]"
+          />
+        )}
       </Reveal>
 
       {/* Description */}
@@ -101,6 +109,25 @@ export default function ProjectView({
       </div>
 
       {/* Gallery */}
+      {project.post ? (
+      <div className="mx-auto max-w-[1700px] px-6 md:px-12">
+        <div className="post-slides">
+          <div className="post-slides__grid">
+            {project.post.slides.map((slide, i) => (
+              <Reveal key={slide.src} className={`post-slide post-slide--${slide.size}`}>
+                <Image
+                  src={slide.src}
+                  alt={`${project.title} — ${t.project.view(i + 1)}`}
+                  fill
+                  sizes={slide.size === "portrait" ? "(min-width: 768px) 25vw, 50vw" : "(min-width: 768px) 50vw, 100vw"}
+                  className="object-cover"
+                />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+      ) : (
       <div className="mx-auto max-w-[1700px] space-y-10 px-6 md:px-12">
         <Reveal>
           <ParallaxImage
@@ -122,6 +149,7 @@ export default function ProjectView({
           ))}
         </div>
       </div>
+      )}
 
       {/* Next project */}
       <div className="mt-28 border-t border-line md:mt-40">

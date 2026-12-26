@@ -4,5 +4,22 @@
   "buildCommand": "npm run build",
   "outputDirectory": "out",
   "installCommand": "npm ci",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/projects/as-perdhese/",
+      "destination": "/projects/as-residence-perdhese/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/as-suteren/",
+      "destination": "/projects/as-residence-suteren/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/as-kati-1/",
+      "destination": "/projects/bs-residence/",
+      "permanent": true
+    }
+  ]
 }

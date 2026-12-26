@@ -72,7 +72,7 @@ export default function Home() {
               />
               <div className="mt-4 flex items-center justify-between text-xs uppercase tracking-[0.3em] text-bone/45">
                 <span className="transition-colors duration-300 group-hover:text-accent">
-                  {featured[0].title} · AS
+                  {featured[0].title}
                 </span>
                 <span>{t.hero.scroll}</span>
               </div>

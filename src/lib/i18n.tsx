@@ -51,10 +51,10 @@ const en = {
     p1: "I’m Curri — a fresh new architect with a deliberately small studio. One architect, a handful of projects a year, and full attention on each of them, from the first sketch to the last site visit.",
     p2: "I believe every site has one honest answer. My work is the process of finding it: stripping away what isn’t needed until space, light and structure say everything on their own.",
     stats: [
-      { value: "05", label: "AS level studies" },
+      { value: "05", label: "Projects" },
       { value: "114", label: "Project renders" },
-      { value: "44", label: "Selected views" },
-      { value: "01", label: "Residential scheme" },
+      { value: "66", label: "Selected views" },
+      { value: "02", label: "Residences" },
     ],
     portraitAlt: "Portrait of the architect",
   },
@@ -112,10 +112,10 @@ const en = {
     tagline: "Peja — Worldwide",
   },
   projectsPage: {
-    eyebrow: "AS · Residential interior studies",
+    eyebrow: "Residential interiors",
     title: "Projects",
     blurb:
-      "Five related level studies from the AS residential scheme. Original architectural visualizations by Curri Architects, from shared living spaces to bedrooms, terraces and the utility level.",
+      "Interiors for the AS Residence and BS Residence. Original architectural visualizations by Curri Architects, from shared living spaces to bedrooms, terraces and the utility level.",
   },
   project: {
     back: "All projects",
@@ -196,10 +196,10 @@ const sq: typeof en = {
     p1: "Unë jam Curri — dhe kjo studio është qëllimisht e vogël. Një arkitekt, disa projekte në vit, dhe vëmendje e plotë për secilin prej tyre — nga skica e parë deri te vizita e fundit në kantier.",
     p2: "Besoj se çdo parcelë ka një përgjigje të vetme të ndershme. Puna ime është procesi i gjetjes së saj: heqja e gjithçkaje të panevojshme derisa hapësira, drita dhe struktura të thonë gjithçka vetë.",
     stats: [
-      { value: "05", label: "Studime të niveleve AS" },
+      { value: "05", label: "Projekte" },
       { value: "114", label: "Rendera të projektit" },
-      { value: "44", label: "Pamje të zgjedhura" },
-      { value: "01", label: "Skemë banimi" },
+      { value: "66", label: "Pamje të zgjedhura" },
+      { value: "02", label: "Rezidenca" },
     ],
     portraitAlt: "Portreti i arkitektit",
   },
@@ -257,10 +257,10 @@ const sq: typeof en = {
     tagline: "Pejë — Kudo në botë",
   },
   projectsPage: {
-    eyebrow: "AS · Studime të enterierit të banimit",
+    eyebrow: "Enterier banimi",
     title: "Projektet",
     blurb:
-      "Pesë studime të lidhura të niveleve të skemës së banimit AS. Vizualizime origjinale arkitektonike nga Curri Architects, nga hapësirat e përbashkëta te dhomat e gjumit, tarracat dhe niveli funksional.",
+      "Enterierë për AS Residence dhe BS Residence. Vizualizime origjinale arkitektonike nga Curri Architects, nga hapësirat e përbashkëta te dhomat e gjumit, tarracat dhe niveli funksional.",
   },
   project: {
     back: "Të gjitha projektet",

@@ -258,6 +258,13 @@ html.lenis body {
   .project-card .project-location { font-size: 11px; gap: 5px; }
   .project-card .swiss-flag { width: 12px; height: 12px; }
 }
+/* Studio post slides: one column per 3:4 slide, joined renders span two. Rows are sized from the container so both line up. */
+.post-slides { container-type: inline-size; }
+.post-slides__grid { --cols: 2; --gap: 8px; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 4 / 3); grid-auto-flow: dense; gap: var(--gap); }
+.post-slide { position: relative; overflow: hidden; background: var(--color-raised); }
+.post-slide--wide, .post-slide--large { grid-column: span 2; }
+.post-slide--large { grid-row: span 2; }
+@media (min-width: 768px) { .post-slides__grid { --cols: 4; --gap: 16px; } }
 main, section, article, figure { min-width: 0; }
 /* Clip animated 3D/logo overflow without creating a sticky-breaking scroller. */
 main { overflow-x: clip; }
@@ -277,6 +284,7 @@ button:active { opacity: .8; }
 }
 @media (max-width: 359px) {
   .original-archive h1 { font-size: 2.8rem; }
+  .original-project h1 { font-size: 2.4rem; }
 }
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .parallax-media { inset: 0; transform: none !important; }

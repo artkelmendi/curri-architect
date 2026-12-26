@@ -1,35 +1,49 @@
 import type { Lang } from "@/lib/i18n";
 type Localized = Record<Lang, string>;
+export type Slide = { src: string; size: "portrait" | "wide" | "large" };
 export type Project = {
   slug: string; title: string; location: string; year: string; area: string;
   category: Localized; scope: Localized; excerpt: Localized;
   description: Record<Lang, string[]>; hero: string; gallery: string[];
+  series?: string;
+  /** Set when the project comes from a studio post: its cover banner and slides. */
+  post?: { cover: string; slides: Slide[] };
 };
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const image = (level: string, file: string) => `${basePath}/images/projects/as/${level}/${file}.webp`;
 function section(level: string, title: string, hero: string, gallery: string[], excerpt: Localized, description: Record<Lang, string[]>): Project {
-  return {slug:`as-${level}`,title,location:"Switzerland",year:"",area:"",
+  return {slug:`as-${level}`,title,series:"AS",location:"Switzerland",year:"",area:"",
     category:{en:"Residential interiors",sq:"Enterier banimi"},scope:{en:"Interior design · Architectural visualization",sq:"Dizajn enterieri · Vizualizim arkitektonik"},
     excerpt,description,hero:image(level,hero),gallery:gallery.map(file=>image(level,file))};
 }
-// Related level studies from AS_Renderat, not invented separate commissions.
+// Studio posts. "04-05" is two carousel slides joined back into one 3:2 render; the rest are single 3:4 slides.
+// `large` doubles one portrait so the slides fill the grid without a gap.
+function residence(slug: string, title: string, slides: string[], excerpt: Localized, description: Record<Lang, string[]>, large?: string): Project {
+  const src = (file: string) => `${basePath}/images/projects/${slug}/${file}.webp`;
+  return {slug,title,location:"Switzerland",year:"",area:"",
+    category:{en:"Multi-family house",sq:"Shtëpi shumëfamiljare"},scope:{en:"Interior design · Architectural visualization",sq:"Dizajn enterieri · Vizualizim arkitektonik"},
+    excerpt,description,hero:src("hero"),gallery:[],
+    post:{cover:src("cover"),slides:slides.map(file=>({src:src(file),size:/^\d+-\d+$/.test(file)?"wide":file===large?"large":"portrait"}))}};
+}
+// The residences replaced the older AS Përdhesë, Suteren and Kati 1 level studies (redirects in vercel.json).
+// Kati 2 and Bodrum are the remaining level studies from AS_Renderat.
 // Country confirmed by the studio; completion date and area remain unspecified.
 export const projects: Project[] = [
-  section("perdhese","AS — Përdhesë","03",["04","07","09","11","12","14","17","19","21"],{
-    en:"An open living space in warm timber and soft neutrals, with quieter rooms unfolding beyond.",
-    sq:"Një hapësirë e hapur jetese me dru të ngrohtë dhe tone të buta, e plotësuar nga dhoma më të qeta."}, {
-    en:["The ground-floor study brings living, dining and kitchen spaces into one visual sequence. Timber cabinetry, pale surfaces and generous curtains create a consistent backdrop, while sculptural seating and carefully placed lighting give each area its own character.","Bedrooms continue the restrained palette through built-in wardrobes and compact workspaces. Stone-toned bathrooms and a furnished terrace extend the material language into the more private and outdoor spaces. These images present the AS scheme as architectural visualizations."],
-    sq:["Studimi i përdhesës lidh qëndrimin, ngrënien dhe kuzhinën në një sekuencë të vetme vizuale. Mobiliet prej druri, sipërfaqet e çelëta dhe perdet e gjera krijojnë një sfond të njëtrajtshëm, ndërsa ulëset skulpturore dhe ndriçimi i vendosur me kujdes i japin karakter secilës zonë.","Dhomat e gjumit vazhdojnë paletën e përmbajtur përmes dollapëve të integruar dhe këndeve kompakte të punës. Banjat me tone guri dhe tarraca e mobiluar e zgjerojnë këtë gjuhë materiale në hapësirat private dhe të jashtme. Imazhet e paraqesin skemën AS përmes vizualizimeve arkitektonike."]}),
-  section("suteren","AS — Suteren","04",["01","07","08","09","11","13","14.1","21","25"],{
-    en:"Soft daylight, curved furniture and a warm material palette bring a residential level into focus.",
-    sq:"Drita e butë, mobiliet e lakuara dhe një paletë e ngrohtë materialesh përcaktojnë këtë nivel banimi."}, {
-    en:["The suteren study is organised around a generous living and dining setting. Full-height curtains soften the light, while timber joinery, upholstered seating and a pale kitchen island establish a calm rhythm across the shared spaces.","The same attention continues through bedrooms, dressing areas and bathrooms: integrated storage, rounded mirrors and precise lighting keep the spaces coherent without making every room identical. The terrace offers an outdoor setting within the same AS residential scheme."],
-    sq:["Studimi i suterenit përqendrohet në një hapësirë të gjerë qëndrimi dhe ngrënieje. Perdet në lartësi të plotë e zbusin dritën, ndërsa punimet prej druri, ulëset e veshura dhe ishulli i çelët i kuzhinës krijojnë një ritëm të qetë mes hapësirave të përbashkëta.","E njëjta vëmendje vazhdon në dhomat e gjumit, këndet e veshjes dhe banjat: ruajtja e integruar, pasqyrat e rrumbullakosura dhe ndriçimi i saktë i mbajnë hapësirat të lidhura pa i bërë të njëjta. Tarraca ofron një ambient të jashtëm brenda së njëjtës skemë banimi AS."]}),
-  section("kati-1","AS — Kati 1","06",["03","07","10","12","15","17","21","23","28","35"],{
-    en:"A sharper interplay of charcoal, pale cabinetry and graphic art gives the first-floor interiors a distinct character.",
-    sq:"Ndërthurja e antracitit, mobilieve të çelëta dhe artit grafik i jep enterierit të katit të parë karakter të veçantë."}, {
-    en:["The first-floor study introduces a stronger contrast into the AS palette. Dark seating and kitchen elements sit against pale joinery and timber flooring; graphic artwork and slender lighting fittings punctuate the open living and dining areas.","Bedrooms and workspaces use fitted cabinetry to keep their layouts clear. Stone surfaces, softly shaped mirrors and freestanding bath forms give the bathrooms a quieter register, while the terrace carries the living spaces outdoors."],
-    sq:["Studimi i katit të parë sjell kontrast më të fortë në paletën AS. Ulëset e errëta dhe elementet e kuzhinës vendosen përballë mobilieve të çelëta dhe dyshemesë prej druri; arti grafik dhe ndriçuesit e hollë theksojnë zonat e hapura të qëndrimit dhe ngrënies.","Dhomat e gjumit dhe këndet e punës përdorin mobilie të integruara për ta mbajtur organizimin të pastër. Sipërfaqet e gurta, pasqyrat me forma të buta dhe vaskat e lira u japin banjave ton më të qetë, ndërsa tarraca e vazhdon jetesën jashtë."]}),
+  residence("as-residence-perdhese","AS Residence — Përdhesë",["02-03","04-05","06-07","08-09","10","11-12","13","14","15-16","17","18","19-20","detail-01"],{
+    en:"Darker timber, low seating and veined stone give the ground floor a calm, grounded character.",
+    sq:"Druri më i errët, ulëset e ulëta dhe guri me damarë i japin përdhesës karakter të qetë e të qëndrueshëm."}, {
+    en:["The ground floor of the AS Residence, a multi-family house, pairs darker timber with soft neutral surfaces. A low modular sofa and black leather armchairs set the tone in the living room, while a breakfast bar with built-in wine storage leads into a full-height timber kitchen and the dining table.","In the main bedroom a timber headboard wall runs into the bedside tables and wardrobes; a second bedroom introduces sage green, with a desk for work and music. Bathrooms combine veined stone, ribbed glass and a freestanding bath, and the terrace looks out to the surrounding landscape. These images are architectural visualizations."],
+    sq:["Përdhesa e AS Residence, një shtëpi shumëfamiljare, ndërthur drurin më të errët me sipërfaqe të buta neutrale. Një divan i ulët modular dhe kolltuqet prej lëkure të zezë i japin tonin dhomës së qëndrimit, ndërsa një banak me vend të integruar për verë të çon drejt kuzhinës prej druri në lartësi të plotë dhe tavolinës së ngrënies.","Në dhomën kryesore të gjumit, paneli prej druri pas shtratit vazhdon te komodinat dhe dollapët; një dhomë e dytë sjell të gjelbrën e sherebelës, me një tavolinë për punë dhe muzikë. Banjat bashkojnë gurin me damarë, xhamin e brinjëzuar dhe një vaskë të lirë, ndërsa tarraca hapet drejt peizazhit përreth. Imazhet janë vizualizime arkitektonike."]}),
+  residence("as-residence-suteren","AS Residence — Suteren",["02","03","04-05","06-07","08","09","10-11","12","13-14","15","16-17","18","19-20","detail-01","detail-02"],{
+    en:"Timber panelling, leather and pale stone bring warmth to a light-filled home that opens onto its own terrace.",
+    sq:"Veshje druri, lëkurë dhe gur i çelët i japin ngrohtësi një banese plot dritë që hapet drejt tarracës së vet."}, {
+    en:["The suteren level of the AS Residence, a multi-family house, gathers living, dining and kitchen into one bright sequence. A timber-panelled wall frames the sofa, leather lounge chairs face a round black table, and the kitchen pairs pale stone with oak-toned cabinetry.","The bedrooms stay quiet: fitted wardrobes, upholstered headboards and small dressing desks with rounded mirrors. One bathroom is wrapped in light stone around a freestanding bath, another in dark stone with ribbed glass. Outside, the terrace extends the living space towards the hills. These images are architectural visualizations."],
+    sq:["Niveli i suterenit në AS Residence, një shtëpi shumëfamiljare, bashkon qëndrimin, ngrënien dhe kuzhinën në një sekuencë të ndritshme. Një mur i veshur me dru kornizon divanin, kolltuqet prej lëkure vendosen përballë një tavoline të rrumbullakët të zezë, ndërsa kuzhina ndërthur gurin e çelët me mobilie në ton lisi.","Dhomat e gjumit mbeten të qeta: dollapë të integruar, koka shtretërish të veshura dhe tavolina të vogla me pasqyra të rrumbullakosura. Njëra banjë është e veshur me gur të çelët rreth një vaske të lirë, tjetra me gur të errët dhe xham të brinjëzuar. Jashtë, tarraca e zgjat hapësirën e jetesës drejt kodrave. Imazhet janë vizualizime arkitektonike."]},"09"),
+  residence("bs-residence","BS Residence",["01","02-03","04-05","06","07-08","09","10-11","12","13-14","15","16","17-18","19","detail-01","detail-02","detail-03","detail-04","detail-05","detail-06","detail-07","detail-08","detail-09"],{
+    en:"Charcoal cabinetry, graphic art and muted green set a sharper tone against warm, neutral rooms.",
+    sq:"Mobiliet në antracit, arti grafik dhe e gjelbra e shuar krijojnë kontrast me dhomat e ngrohta neutrale."}, {
+    en:["The BS Residence, a multi-family house, works with stronger contrast. A charcoal sofa and leather lounge chairs sit beside large-scale graphic art, and the kitchen sets dark cabinetry against pale wall units, a light worktop and a slim linear pendant over the dining table. At the entrance, a patterned timber sideboard becomes the centrepiece.","Each bedroom has its own accent, from muted green to deep grey, with built-in wardrobes and a place to work. Bathrooms are lined in softly veined stone, the laundry is fully fitted, and the terrace opens to a wide view over the rooftops and hills. These images are architectural visualizations."],
+    sq:["BS Residence, një shtëpi shumëfamiljare, punon me kontrast më të fortë. Një divan në antracit dhe kolltuqe prej lëkure vendosen pranë artit grafik në format të madh, ndërsa kuzhina vë mobiliet e errëta përballë elementeve të çelëta të murit, një sipërfaqeje të çelët pune dhe një ndriçuesi të hollë linear mbi tavolinën e ngrënies. Në hyrje, një komodë druri me vizatim natyral bëhet pika qendrore.","Çdo dhomë gjumi ka theksin e vet, nga e gjelbra e shuar te grija e thellë, me dollapë të integruar dhe një vend pune. Banjat janë të veshura me gur me damarë të butë, lavanderia është plotësisht e pajisur, ndërsa tarraca hapet drejt një pamjeje të gjerë mbi çatitë dhe kodrat. Imazhet janë vizualizime arkitektonike."]}),
   section("kati-2","AS — Kati 2","02",["03","07","08","12","14","17","20","21","26","27"],{
     en:"Cream upholstery, pale timber and integrated lighting shape a bright, continuous residential interior.",
     sq:"Ulëset krem, druri i çelët dhe ndriçimi i integruar formojnë një enterier banimi të ndritshëm e të lidhur."}, {

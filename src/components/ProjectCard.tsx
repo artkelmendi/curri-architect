@@ -44,7 +44,7 @@ export default function ProjectCard({
               {project.title}
             </h3>
             <p className="mt-2 text-xs uppercase tracking-[0.3em] text-bone/45">
-              {project.category[lang]} · AS
+              {project.category[lang]}{project.series && ` · ${project.series}`}
             </p>
             <LocationBadge location={project.location} />
           </div>
