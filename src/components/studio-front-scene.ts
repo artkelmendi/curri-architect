@@ -145,7 +145,10 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  host.appendChild(renderer.domElement);
+  /* Reading back compile reports makes the page wait for the graphics chip. */
+  renderer.debug.checkShaderErrors = false;
+  let ready = false;
+  let disposed = false;
 
   const scene = new THREE.Scene();
   if (!journey) scene.background = new THREE.Color(NIGHT);
@@ -565,9 +568,12 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
     const material = glowingMaterial(color, 0, { transparent: true, depthWrite: false, fog: false, side: THREE.FrontSide });
     const mesh = add(place(new THREE.PlaneGeometry(width, height)).scale(M, M, M), material);
     mesh.visible = false;
+    /* A blank picture until the words arrive, so the material is prepared together with all the others. */
+    let written = false;
+    material.map = canvasTexture(1, 1, () => {});
     fades.push((at) => {
       material.opacity = smooth(from, to, at) * (1 - smooth(leave, gone, at));
-      mesh.visible = !!material.map && material.opacity > 0;
+      mesh.visible = written && material.opacity > 0;
     });
     return (lines: string[]) => {
       const family = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo") || "sans-serif";
@@ -585,7 +591,7 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
       renderer.initTexture(texture);
       material.map?.dispose();
       material.map = texture;
-      material.needsUpdate = true;
+      written = true;
     };
   };
   const deskWords = journey ? words(3.2, 1.62, ORANGE, [0.26, 0.4, 0.58, 0.67], (plane) => plane.translate(-0.28, 1.86, -5.52)) : null;
@@ -729,7 +735,7 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
     return 1.62 * smooth(0.06, 0.36, step);
   };
   const draw = () => {
-    if (journey && !channels.length) return;
+    if (!ready || (journey && !channels.length)) return;
     for (const set of glow) set(power);
     const swing = journey ? fly() : visit();
     if (Math.abs(swing - door.rotation.y) > 1e-4) {
@@ -742,6 +748,11 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
   let frame = 0;
   let last = 0;
   const tick = (now: number) => {
+    if (!ready) {
+      last = now;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     /* A frame can be stamped earlier than the moment the scene started. Going back in time would turn the lights negative. */
     const dt = clamp((now - last) / 1000, 0, 0.1);
     last = now;
@@ -847,6 +858,14 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
   observer.observe(host);
   resize();
 
+  /* The graphics chip prepares the materials in the background; the picture appears once they are done. */
+  renderer.compileAsync(scene, camera).then(() => {
+    if (disposed) return;
+    ready = true;
+    draw();
+    host.appendChild(renderer.domElement);
+  });
+
   const lost = () => onLost?.();
   renderer.domElement.addEventListener("webglcontextlost", lost);
 
@@ -875,8 +894,6 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
     setWords(desk, wall) {
       deskWords?.(desk);
       wallWords?.(wall);
-      /* Ready before they are needed, so the walk through the door does not stutter. */
-      renderer.compile(scene, camera);
       draw();
     },
     setInside(next) {
@@ -892,6 +909,7 @@ export function createStudioFront(host: HTMLElement, { journey = false, reducedM
       }
     },
     dispose() {
+      disposed = true;
       setActive(false);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       observer.disconnect();

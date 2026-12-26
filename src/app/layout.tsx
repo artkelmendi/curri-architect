@@ -70,7 +70,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body
+      <body suppressHydrationWarning
         className="flex min-h-full flex-col"
         style={{ ["--logo-grid-bg" as string]: `url("${basePath}/images/curr-background.svg")` }}
       >

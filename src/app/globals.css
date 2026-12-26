@@ -461,14 +461,15 @@ button:active { opacity: .8; }
   .studio-front__enter, .studio-front__enter svg { transition: none; }
 }
 
-/* Contact: the scroll walks from the street to the armchair. The title stands behind the building, the words behind the desks. */
+/* Contact: the scroll walks from the street to the armchair. The words on the walls stand behind the desks. */
 .studio-journey { position: relative; height: 660svh; margin-top: 80px; background: #0b0b0d; color: #f2efe9; }
 .studio-journey__stage { position: sticky; top: 80px; height: calc(100svh - 80px); overflow: hidden; }
 .studio-journey__stage .studio-front__scene { cursor: auto; touch-action: auto; }
 .studio-journey__stage img { object-fit: cover; }
-.studio-journey__title { position: absolute; inset: 5svh 0 auto; font-family: var(--font-display); font-size: min(12.6vw, 27svh); font-weight: 900; letter-spacing: -.03em; line-height: .9; text-align: center; text-transform: uppercase; white-space: nowrap; transform-origin: 50% 60%; }
+.studio-journey__title { position: absolute; z-index: 1; pointer-events: none; inset: 5svh auto auto 48px; font-family: var(--font-display); font-size: min(clamp(3.5rem, 8vw, 8rem), 18svh); font-weight: 900; letter-spacing: -.03em; line-height: .88; text-transform: uppercase; white-space: nowrap; transform-origin: 0 50%; }
+.studio-journey__title span { display: block; }
+.studio-journey__title .text-outline { -webkit-text-stroke-color: #f2efe9; }
 .studio-journey__title i { font-style: normal; color: #ff6600; }
-.studio-journey[data-failed="true"] .studio-journey__title { z-index: 1; }
 .studio-journey__copy { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 100%; margin-top: calc(80px - 100svh); pointer-events: none; }
 .studio-journey__copy a, .studio-journey__copy .studio-talk { pointer-events: auto; }
 .studio-journey__street { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; height: calc(100svh - 80px); padding: 0 48px 40px; }
@@ -484,22 +485,20 @@ button:active { opacity: .8; }
 @keyframes studio-nod { 50% { transform: translateY(6px); } }
 /* On narrower screens the building reaches behind the text. */
 @media (min-width: 768px) and (max-width: 1279px) { .studio-journey__street { background: linear-gradient(to top, rgba(11,11,13,.94) 22%, rgba(11,11,13,0) 52%); } }
-@media (max-width: 767px) {
+.studio-journey__view { display: none; }
+/* Touch screens and narrow windows: no pinned scroll, just the words, the form and one view of the studio to turn by hand. */
+@media (max-width: 767px), (pointer: coarse) {
   .studio-journey { height: auto; }
-  .studio-journey__title { will-change: transform, opacity; }
-  /* Blurring the moving 3D behind the menu on every frame is heavy on phones. */
-  body:has(.studio-journey) > header, body:has(.studio-journey) header.fixed { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .studio-journey__title { inset: 3svh 0 auto; font-size: min(28vw, 17svh); line-height: .86; }
-  .studio-journey__title[data-lang="sq"] { font-size: min(21.5vw, 17svh); }
-  .studio-journey__title span { display: block; }
-  .studio-journey__copy { height: auto; }
-  .studio-journey__street { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 16px; height: calc(100svh - 80px); margin-bottom: 430svh; padding: 0 24px 24px; }
-  .studio-journey__intro { max-width: none; font-size: 15px; line-height: 1.5; }
-  .studio-journey__soon { display: none; }
-  .studio-journey__ways { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; max-width: none; text-align: left; }
-  .studio-journey__ways p { font-size: 15px; }
-  .studio-journey__ways a { margin: 0; }
-  .studio-journey__talk { height: auto; scroll-margin-top: 45svh; }
-  .studio-journey__talk .studio-talk { width: 100%; height: auto; }
+  .studio-journey__stage { position: static; height: auto; padding: 40px 24px 0; }
+  .studio-journey__stage .studio-front__scene, .studio-journey__stage img, .studio-journey__ways, .studio-journey__soon { display: none; }
+  .studio-journey__title { position: static; font-size: clamp(3.5rem, 11vw, 6rem); opacity: 1 !important; transform: none !important; }
+  .studio-journey__copy { height: auto; margin-top: 0; }
+  .studio-journey__street { height: auto; padding: 24px 24px 0; background: none; opacity: 1 !important; }
+  .studio-journey__intro { max-width: 46ch; font-size: 16px; }
+  .studio-journey__talk { height: auto; }
+  .studio-journey__talk .studio-talk { width: 100%; height: auto; padding: 48px 24px; border-left: 0; }
+  .studio-journey__view { position: relative; display: block; aspect-ratio: 4 / 3; max-height: 80svh; width: 100%; }
+  .studio-journey__view img { object-fit: cover; object-position: 48% 50%; }
+  .studio-journey__view p { position: absolute; bottom: 14px; left: 24px; padding: 6px 10px; background: rgba(11,11,13,.8); font-size: 13px; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) { .studio-journey__ways span { animation: none; } .studio-journey__title { transform: none !important; } }

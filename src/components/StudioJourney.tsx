@@ -4,14 +4,15 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useLang } from "@/lib/i18n";
 import StudioTalk from "./StudioTalk";
+import StudioView from "./StudioView";
 import { useStudioScene } from "./useStudioScene";
 import type { StudioFrontScene } from "./studio-front-scene";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-/** The Contact page as one scroll: from the street, through the door, to the armchair where the conversation starts. */
+/** The Contact page as one scroll: from the street, through the door, to the armchair where the conversation starts. Touch screens get a plain page. */
 export default function StudioJourney() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const section = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const street = useRef<HTMLDivElement>(null);
@@ -34,7 +35,7 @@ export default function StudioJourney() {
     scene.current?.setWords(t.visit.deskWords, t.visit.wallWords);
   }, [t]);
 
-  /* The page scroll is the only control: it moves the camera, and lets the big title sink back behind the building. */
+  /* The page scroll is the only control: it moves the camera, and fades the title away on the way in. */
   useEffect(() => {
     /* Measured once per layout. iPhones report wrong positions for pinned elements while a swipe glides, which shook the camera. */
     let start = 0;
@@ -71,8 +72,8 @@ export default function StudioJourney() {
   return (
     <section ref={section} className="studio-journey" data-failed={failed} aria-labelledby="contact-title">
       <div className="studio-journey__stage">
-        <h1 id="contact-title" ref={title} className="studio-journey__title" data-lang={lang}>
-          <span>{t.contactPage.titleL1}</span> <span>{t.contactPage.titleL2}<i>.</i></span>
+        <h1 id="contact-title" ref={title} className="studio-journey__title">
+          <span>{t.contactPage.titleL1}</span> <span className="text-outline">{t.contactPage.titleL2}<i className="no-stroke">.</i></span>
         </h1>
         {failed && <Image src={`${basePath}/images/studio-front.webp`} alt="" fill sizes="100vw" />}
         <div ref={host} className="studio-front__scene" role="img" aria-label={`${t.visit.altOutside}. ${t.visit.altInside}`} />
@@ -92,6 +93,8 @@ export default function StudioJourney() {
           <StudioTalk ref={panel} open />
         </div>
       </div>
+      {/* Phones and tablets: one view to turn by hand, instead of the scroll. */}
+      <StudioView />
     </section>
   );
 }
