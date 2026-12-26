@@ -1,2 +1,2 @@
-:HL["/curri-architect/_next/static/chunks/0cc4mf_t0tqxb.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"1c-84bDGhHx3EYQW4Tp_R"}
+:HL["/curri-architect/_next/static/chunks/3ca_wri4mif9c.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"/_not-found","param":null,"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}},"staleTime":300,"buildId":"Mq5gH6iSLQVlIjTfYw4ET"}
