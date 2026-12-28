@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LogoFull } from "./LogoMark";
 import { useLang } from "@/lib/i18n";
 import { studio } from "@/data/studio";
+import DevartLine from "./DevartLine";
 
 const SOCIALS = [
   {
@@ -123,6 +124,7 @@ export default function Footer() {
           <span>{t.footer.rights}</span>
           <span>{t.footer.tagline}</span>
         </div>
+        <div className="mx-auto max-w-[1700px] px-6 pb-7 text-center text-[13px] text-bone md:px-12 md:text-left"><DevartLine heart="var(--color-accent)" dot="#6c9ff7" /></div>
       </div>
     </footer>
   );
